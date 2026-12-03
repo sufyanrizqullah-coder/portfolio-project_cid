@@ -114,7 +114,7 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
     try {
       const fd = new FormData()
       fd.append('file', file)
-      fd.append('upload_preset', 'portfolio unsigned')
+      fd.append('upload_preset', 'portfolio_unsigned')
       fd.append('resource_type', 'raw')
       await new Promise<void>((resolve, reject) => {
         const xhr = new XMLHttpRequest()
