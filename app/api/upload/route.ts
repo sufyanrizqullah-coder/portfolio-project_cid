@@ -14,7 +14,7 @@ cloudinary.config({
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 const ALLOWED_DOC_TYPES = ['application/pdf', 'application/zip', 'application/x-zip-compressed']
 const ALLOWED_TYPES = [...ALLOWED_IMAGE_TYPES, ...ALLOWED_DOC_TYPES]
-const MAX_SIZE = 10 * 1024 * 1024 // 10MB
+const MAX_SIZE = 100 * 1024 * 1024 // 100MB
 
 export async function POST(req: NextRequest) {
   const session = await requireAdmin(req)

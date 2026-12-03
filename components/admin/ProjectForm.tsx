@@ -63,8 +63,10 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [uploadingPdf, setUploadingPdf] = useState(false)
   const [errors, setErrors] = useState<Partial<Record<keyof ProjectData, string>>>({})
   const fileRef = useRef<HTMLInputElement>(null)
+  const pdfRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     fetch('/api/categories').then(r => r.json()).then(d => setCategories(d.categories || []))
@@ -99,6 +101,23 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
       toast.success('Thumbnail diupload')
     } catch (err: unknown) { toast.error(err instanceof Error ? err.message : 'Upload gagal') }
     finally { setUploading(false) }
+  }
+
+  const handlePdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (file.type !== 'application/pdf') { toast.error('File harus berformat PDF'); return }
+    if (file.size > 100 * 1024 * 1024) { toast.error('Ukuran file maksimal 100MB'); return }
+    setUploadingPdf(true)
+    try {
+      const fd = new FormData(); fd.append('file', file)
+      const res = await fetch('/api/upload', { method: 'POST', body: fd })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error)
+      set('downloadFileUrl', data.url)
+      toast.success('PDF diupload')
+    } catch (err: unknown) { toast.error(err instanceof Error ? err.message : 'Upload PDF gagal') }
+    finally { setUploadingPdf(false) }
   }
 
   const validate = () => {
@@ -203,7 +222,7 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
               onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text2)' }}>
               <Upload size={13} /> {uploading ? 'Mengupload…' : 'Upload Gambar'}
             </button>
-            <p style={{ fontSize: 11.5, color: 'var(--text3)', marginTop: 5 }}>JPG, PNG, WebP — maks. 10MB</p>
+            <p style={{ fontSize: 11.5, color: 'var(--text3)', marginTop: 5 }}>JPG, PNG, WebP — maks. 100MB</p>
           </div>
         </div>
       </div>
@@ -278,11 +297,30 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
       {/* Link Download PDF — muncul hanya kalau allowDownload dicentang */}
       {form.allowDownload && (
         <div style={field}>
-          <label style={lbl}>LINK DOWNLOAD PDF</label>
-          <input value={form.downloadFileUrl} onChange={e => set('downloadFileUrl', e.target.value)}
-            placeholder="https://link-ke-file-pdf.com/file.pdf"
-            style={inp} onFocus={focusBorder} onBlur={e => blurBorder(e)} />
-          <span style={{ fontSize: 11.5, color: 'var(--text3)' }}>Link ini akan tampil sebagai tombol "Download PDF" di halaman presentasi</span>
+          <label style={lbl}>FILE PDF</label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {form.downloadFileUrl && (
+              <div style={{ fontSize: 12, color: 'var(--text2)', padding: '8px 12px', borderRadius: 8, background: 'var(--surface2)', border: '1px solid var(--border)', flex: 1, display: 'flex', alignItems: 'center', gap: 8 }}>
+                📄 PDF sudah diupload
+                <button type="button" onClick={() => set('downloadFileUrl', '')}
+                  style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', display: 'flex', padding: 0 }}>
+                  <X size={14} />
+                </button>
+              </div>
+            )}
+            {!form.downloadFileUrl && (
+              <>
+                <input ref={pdfRef} type="file" accept="application/pdf" onChange={handlePdfUpload} style={{ display: 'none' }} />
+                <button type="button" onClick={() => pdfRef.current?.click()} disabled={uploadingPdf}
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text2)', fontSize: 13, cursor: uploadingPdf ? 'not-allowed' : 'pointer', opacity: uploadingPdf ? .7 : 1, transition: 'all .15s' }}
+                  onMouseEnter={e => !uploadingPdf && (e.currentTarget.style.borderColor = 'var(--border2)', e.currentTarget.style.color = 'var(--text)')}
+                  onMouseLeave={e => !uploadingPdf && (e.currentTarget.style.borderColor = 'var(--border)', e.currentTarget.style.color = 'var(--text2)')}>
+                  <Upload size={13} /> {uploadingPdf ? 'Mengupload…' : 'Upload PDF'}
+                </button>
+              </>
+            )}
+          </div>
+          <span style={{ fontSize: 11.5, color: 'var(--text3)' }}>File PDF akan tampil sebagai tombol "Download PDF" di halaman presentasi</span>
         </div>
       )}
 
