@@ -11,6 +11,7 @@ interface Project {
   id: string; title: string; shortDescription: string; fullDescription: string
   thumbnail: string | null; technologies: string; completionDate: string | null
   startDate: string | null; demoUrl: string | null; category: { name: string }
+  allowDownload: boolean; downloadFileUrl: string | null
 }
 
 function getEmbedUrl(url: string | null): string | null {
@@ -179,14 +180,24 @@ export default function PresentationPage() {
                   </div>
                 )}
 
-                {p.demoUrl && (
-                  <a href={p.demoUrl} target="_blank" rel="noopener noreferrer"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '10px 20px', borderRadius: 10, background: 'var(--accent)', color: '#fff', fontSize: 13.5, fontWeight: 600, textDecoration: 'none', transition: 'opacity .15s' }}
-                    onMouseEnter={e => e.currentTarget.style.opacity = '0.85'}
-                    onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
-                    <ExternalLink size={14} /> {hasEmbed ? 'Buka Penuh' : 'Lihat Demo'}
-                  </a>
-                )}
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                  {p.demoUrl && (
+                    <a href={p.demoUrl} target="_blank" rel="noopener noreferrer"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '10px 20px', borderRadius: 10, background: 'var(--accent)', color: '#fff', fontSize: 13.5, fontWeight: 600, textDecoration: 'none', transition: 'opacity .15s' }}
+                      onMouseEnter={e => e.currentTarget.style.opacity = '0.85'}
+                      onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
+                      <ExternalLink size={14} /> {hasEmbed ? 'Buka Penuh' : 'Lihat Demo'}
+                    </a>
+                  )}
+                  {hasEmbed && embedUrl?.includes('canva.com') && p.allowDownload && p.downloadFileUrl && (
+                    <a href={p.downloadFileUrl} target="_blank" rel="noopener noreferrer"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '10px 20px', borderRadius: 10, background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)', fontSize: 13.5, fontWeight: 600, textDecoration: 'none', transition: 'all .15s' }}
+                      onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.background = 'var(--surface)' }}
+                      onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--surface2)' }}>
+                      📄 Download PDF
+                    </a>
+                  )}
+                </div>
               </div>
             </motion.div>
           )}

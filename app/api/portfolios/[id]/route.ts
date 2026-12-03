@@ -34,7 +34,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const {
       title, categoryId, shortDescription, fullDescription,
       thumbnail, technologies, extraCategories, demoUrl, githubUrl,
-      startDate, completionDate, status, allowDownload,
+      startDate, completionDate, status, allowDownload, downloadFileUrl,
     } = body
 
     const existing = await prisma.portfolio.findUnique({ where: { id } })
@@ -67,6 +67,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         completionDate: completionDate ? new Date(completionDate) : existing.completionDate,
         status: status || existing.status,
         allowDownload: allowDownload !== undefined ? allowDownload : existing.allowDownload,
+        downloadFileUrl: allowDownload ? (downloadFileUrl !== undefined ? downloadFileUrl : (existing as any).downloadFileUrl) : null,
       },
       include: { category: true },
     })

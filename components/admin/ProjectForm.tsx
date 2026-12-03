@@ -10,7 +10,7 @@ interface ProjectData {
   fullDescription: string; thumbnail: string | null; technologies: string[]
   extraCategories: string[]
   demoUrl: string; githubUrl: string; startDate: string; completionDate: string
-  status: string; allowDownload: boolean
+  status: string; allowDownload: boolean; downloadFileUrl: string
 }
 
 const DRAFT_KEY = 'project_form_draft'
@@ -41,6 +41,7 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
       startDate: initial.startDate ? initial.startDate.slice(0, 10) : '',
       completionDate: initial.completionDate ? initial.completionDate.slice(0, 10) : '',
       status: initial.status || 'draft', allowDownload: initial.allowDownload || false,
+      downloadFileUrl: (initial as any).downloadFileUrl || '',
     }
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem(DRAFT_KEY)
@@ -55,7 +56,7 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
     }
     return { title: '', categoryId: '', shortDescription: '', fullDescription: '',
       thumbnail: null, technologies: [], extraCategories: [], demoUrl: '', githubUrl: '',
-      startDate: '', completionDate: '', status: 'draft', allowDownload: false }
+      startDate: '', completionDate: '', status: 'draft', allowDownload: false, downloadFileUrl: '' }
   })
 
   const [techInput, setTechInput] = useState('')
@@ -273,6 +274,17 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
           <span style={{ fontSize: 13.5, color: 'var(--text2)' }}>Izinkan download file</span>
         </label>
       </div>
+
+      {/* Link Download PDF — muncul hanya kalau allowDownload dicentang */}
+      {form.allowDownload && (
+        <div style={field}>
+          <label style={lbl}>LINK DOWNLOAD PDF</label>
+          <input value={form.downloadFileUrl} onChange={e => set('downloadFileUrl', e.target.value)}
+            placeholder="https://link-ke-file-pdf.com/file.pdf"
+            style={inp} onFocus={focusBorder} onBlur={e => blurBorder(e)} />
+          <span style={{ fontSize: 11.5, color: 'var(--text3)' }}>Link ini akan tampil sebagai tombol "Download PDF" di halaman presentasi</span>
+        </div>
+      )}
 
       {/* Actions */}
       <div style={{ display: 'flex', gap: 10, paddingTop: 6, borderTop: '1px solid var(--border)', marginTop: 4 }}>

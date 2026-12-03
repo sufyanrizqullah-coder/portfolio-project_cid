@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
     const {
       title, categoryId, shortDescription, fullDescription,
       thumbnail, technologies, extraCategories, demoUrl, githubUrl,
-      startDate, completionDate, status, allowDownload,
+      startDate, completionDate, status, allowDownload, downloadFileUrl,
     } = body
 
     if (!title || !categoryId || !shortDescription) {
@@ -121,6 +121,7 @@ export async function POST(req: NextRequest) {
         completionDate: completionDate ? new Date(completionDate) : null,
         status: status || 'draft',
         allowDownload: allowDownload || false,
+        downloadFileUrl: allowDownload && downloadFileUrl ? downloadFileUrl : null,
       },
       include: { category: true },
     })
