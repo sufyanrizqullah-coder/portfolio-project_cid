@@ -316,46 +316,24 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
       {/* Link Download PDF — muncul hanya kalau allowDownload dicentang */}
       {form.allowDownload && (
         <div style={field}>
-          <label style={lbl}>FILE PDF</label>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            {form.downloadFileUrl ? (
-              <div style={{ fontSize: 12, color: 'var(--text2)', padding: '8px 12px', borderRadius: 8, background: 'var(--surface2)', border: '1px solid var(--border)', flex: 1, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 16 }}>📄</span>
-                <span style={{ flex: 1 }}>PDF sudah diupload</span>
-                <button type="button" onClick={() => { set('downloadFileUrl', ''); if (pdfRef.current) pdfRef.current.value = '' }}
-                  style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', display: 'flex', padding: 0 }}>
-                  <X size={14} />
-                </button>
-              </div>
-            ) : uploadingPdf ? (
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text2)' }}>
-                  <span>Mengupload PDF...</span>
-                  <span style={{ fontWeight: 600, color: 'var(--accent)' }}>{uploadProgress}%</span>
-                </div>
-                <div style={{ height: 6, background: 'var(--surface2)', borderRadius: 99, overflow: 'hidden', border: '1px solid var(--border)' }}>
-                  <div style={{
-                    height: '100%', borderRadius: 99,
-                    background: 'linear-gradient(90deg, var(--accent), #818cf8)',
-                    width: `${uploadProgress}%`,
-                    transition: 'width 0.3s ease',
-                    boxShadow: '0 0 8px var(--accent)',
-                  }} />
-                </div>
-              </div>
-            ) : (
-              <>
-                <input ref={pdfRef} type="file" accept="application/pdf" onChange={handlePdfUpload} style={{ display: 'none' }} />
-                <button type="button" onClick={() => pdfRef.current?.click()}
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text2)', fontSize: 13, cursor: 'pointer', transition: 'all .15s' }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.color = 'var(--text)' }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text2)' }}>
-                  <Upload size={13} /> Upload PDF
-                </button>
-              </>
+          <label style={lbl}>LINK DOWNLOAD PDF</label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ fontSize: 16 }}>📄</span>
+            <input value={form.downloadFileUrl} onChange={e => set('downloadFileUrl', e.target.value)}
+              placeholder="Paste link Google Drive / PDF..."
+              style={{ ...inp, flex: 1 }} onFocus={focusBorder} onBlur={e => blurBorder(e)} />
+            {form.downloadFileUrl && (
+              <button type="button" onClick={() => set('downloadFileUrl', '')}
+                style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', display: 'flex', padding: 4, borderRadius: 6, flexShrink: 0 }}
+                onMouseEnter={e => e.currentTarget.style.color = '#f87171'}
+                onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
+                <X size={15} />
+              </button>
             )}
           </div>
-          <span style={{ fontSize: 11.5, color: 'var(--text3)' }}>File PDF akan tampil sebagai tombol "Download PDF" di halaman presentasi</span>
+          <span style={{ fontSize: 11.5, color: 'var(--text3)' }}>
+            Upload PDF ke Google Drive → Share → Anyone with the link → paste link di sini
+          </span>
         </div>
       )}
 
