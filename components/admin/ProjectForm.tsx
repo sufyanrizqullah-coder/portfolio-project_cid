@@ -112,7 +112,10 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
     setUploadingPdf(true)
     setUploadProgress(0)
     try {
-      const fd = new FormData(); fd.append('file', file)
+      const fd = new FormData()
+      fd.append('file', file)
+      fd.append('upload_preset', 'portfolio unsigned')
+      fd.append('resource_type', 'raw')
       await new Promise<void>((resolve, reject) => {
         const xhr = new XMLHttpRequest()
         xhr.upload.onprogress = (e) => {
@@ -121,7 +124,7 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
         xhr.onload = () => {
           if (xhr.status >= 200 && xhr.status < 300) {
             const data = JSON.parse(xhr.responseText)
-            set('downloadFileUrl', data.url)
+            set('downloadFileUrl', data.secure_url)
             toast.success('PDF berhasil diupload')
             resolve()
           } else {
@@ -129,7 +132,7 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
           }
         }
         xhr.onerror = () => reject(new Error('Upload gagal'))
-        xhr.open('POST', '/api/upload')
+        xhr.open('POST', `https://api.cloudinary.com/v1_1/tjb4atmz/raw/upload`)
         xhr.send(fd)
       })
     } catch (err: unknown) { toast.error(err instanceof Error ? err.message : 'Upload PDF gagal') }
