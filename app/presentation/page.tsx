@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ChevronLeft, ChevronRight, ExternalLink, Calendar } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ExternalLink, Calendar, Download } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { formatDate, parseTechnologies } from '@/lib/utils'
@@ -194,7 +194,7 @@ export default function PresentationPage() {
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '10px 20px', borderRadius: 10, background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)', fontSize: 13.5, fontWeight: 600, textDecoration: 'none', transition: 'all .15s' }}
                       onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.background = 'var(--surface)' }}
                       onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--surface2)' }}>
-                      📄 Download PDF
+                      <Download size={14} /> Download PDF
                     </a>
                   )}
                 </div>
