@@ -15,14 +15,25 @@ interface Project {
 
 function getEmbedUrl(url: string | null): string | null {
   if (!url) return null
-  // Bersihkan karakter aneh
   const cleaned = url.replace('datastudio.google.com:', 'datastudio.google.com').replace('lookerstudio.google.com:', 'lookerstudio.google.com')
+
+  // Support Canva embed
+  if (cleaned.includes('canva.com/design/')) {
+    const match = cleaned.match(/design\/([^/]+)/)
+    if (match) {
+      // Ambil embed hash dari URL kalau ada, atau pakai format standar
+      const embedMatch = cleaned.match(/design\/[^/]+\/([^/]+)\/view\?embed/)
+      if (embedMatch) return cleaned.includes('?embed') ? cleaned : `${cleaned}?embed`
+      return `https://www.canva.com/design/${match[1]}/view?embed`
+    }
+  }
+
+  // Support Data Studio / Looker Studio
   if (cleaned.includes('datastudio.google.com') || cleaned.includes('lookerstudio.google.com')) {
     return cleaned
       .replace('datastudio.google.com/reporting', 'lookerstudio.google.com/embed/reporting')
       .replace('datastudio.google.com/s/', 'lookerstudio.google.com/embed/reporting/')
       .replace('lookerstudio.google.com/reporting', 'lookerstudio.google.com/embed/reporting')
-      // Kalau sudah ada /embed/ biarkan
   }
   return null
 }
