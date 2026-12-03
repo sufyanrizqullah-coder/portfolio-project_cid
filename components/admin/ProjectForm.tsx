@@ -64,6 +64,7 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadingPdf, setUploadingPdf] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState(0)
   const [errors, setErrors] = useState<Partial<Record<keyof ProjectData, string>>>({})
   const fileRef = useRef<HTMLInputElement>(null)
   const pdfRef = useRef<HTMLInputElement>(null)
@@ -109,15 +110,30 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
     if (file.type !== 'application/pdf') { toast.error('File harus berformat PDF'); return }
     if (file.size > 100 * 1024 * 1024) { toast.error('Ukuran file maksimal 100MB'); return }
     setUploadingPdf(true)
+    setUploadProgress(0)
     try {
       const fd = new FormData(); fd.append('file', file)
-      const res = await fetch('/api/upload', { method: 'POST', body: fd })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error)
-      set('downloadFileUrl', data.url)
-      toast.success('PDF diupload')
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest()
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) setUploadProgress(Math.round((e.loaded / e.total) * 100))
+        }
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            const data = JSON.parse(xhr.responseText)
+            set('downloadFileUrl', data.url)
+            toast.success('PDF berhasil diupload')
+            resolve()
+          } else {
+            reject(new Error('Upload gagal'))
+          }
+        }
+        xhr.onerror = () => reject(new Error('Upload gagal'))
+        xhr.open('POST', '/api/upload')
+        xhr.send(fd)
+      })
     } catch (err: unknown) { toast.error(err instanceof Error ? err.message : 'Upload PDF gagal') }
-    finally { setUploadingPdf(false) }
+    finally { setUploadingPdf(false); setUploadProgress(0) }
   }
 
   const validate = () => {
@@ -299,23 +315,39 @@ export function ProjectForm({ initial, onSuccess, onCancel, onDirtyChange }: {
         <div style={field}>
           <label style={lbl}>FILE PDF</label>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            {form.downloadFileUrl && (
+            {form.downloadFileUrl ? (
               <div style={{ fontSize: 12, color: 'var(--text2)', padding: '8px 12px', borderRadius: 8, background: 'var(--surface2)', border: '1px solid var(--border)', flex: 1, display: 'flex', alignItems: 'center', gap: 8 }}>
-                📄 PDF sudah diupload
-                <button type="button" onClick={() => set('downloadFileUrl', '')}
-                  style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', display: 'flex', padding: 0 }}>
+                <span style={{ fontSize: 16 }}>📄</span>
+                <span style={{ flex: 1 }}>PDF sudah diupload</span>
+                <button type="button" onClick={() => { set('downloadFileUrl', ''); if (pdfRef.current) pdfRef.current.value = '' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', display: 'flex', padding: 0 }}>
                   <X size={14} />
                 </button>
               </div>
-            )}
-            {!form.downloadFileUrl && (
+            ) : uploadingPdf ? (
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text2)' }}>
+                  <span>Mengupload PDF...</span>
+                  <span style={{ fontWeight: 600, color: 'var(--accent)' }}>{uploadProgress}%</span>
+                </div>
+                <div style={{ height: 6, background: 'var(--surface2)', borderRadius: 99, overflow: 'hidden', border: '1px solid var(--border)' }}>
+                  <div style={{
+                    height: '100%', borderRadius: 99,
+                    background: 'linear-gradient(90deg, var(--accent), #818cf8)',
+                    width: `${uploadProgress}%`,
+                    transition: 'width 0.3s ease',
+                    boxShadow: '0 0 8px var(--accent)',
+                  }} />
+                </div>
+              </div>
+            ) : (
               <>
                 <input ref={pdfRef} type="file" accept="application/pdf" onChange={handlePdfUpload} style={{ display: 'none' }} />
-                <button type="button" onClick={() => pdfRef.current?.click()} disabled={uploadingPdf}
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text2)', fontSize: 13, cursor: uploadingPdf ? 'not-allowed' : 'pointer', opacity: uploadingPdf ? .7 : 1, transition: 'all .15s' }}
-                  onMouseEnter={e => !uploadingPdf && (e.currentTarget.style.borderColor = 'var(--border2)', e.currentTarget.style.color = 'var(--text)')}
-                  onMouseLeave={e => !uploadingPdf && (e.currentTarget.style.borderColor = 'var(--border)', e.currentTarget.style.color = 'var(--text2)')}>
-                  <Upload size={13} /> {uploadingPdf ? 'Mengupload…' : 'Upload PDF'}
+                <button type="button" onClick={() => pdfRef.current?.click()}
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text2)', fontSize: 13, cursor: 'pointer', transition: 'all .15s' }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.color = 'var(--text)' }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text2)' }}>
+                  <Upload size={13} /> Upload PDF
                 </button>
               </>
             )}
