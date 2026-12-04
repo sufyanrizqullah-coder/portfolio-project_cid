@@ -3,13 +3,14 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import { LayoutDashboard, FolderOpen, Tag, Settings, LogOut, Menu, X, ChevronRight } from 'lucide-react'
+import { LayoutDashboard, FolderOpen, Tag, Settings, LogOut, Menu, X, ChevronRight, FileText } from 'lucide-react'
 import { toast } from '@/components/ui/Toast'
 
 const NAV = [
   { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Overview' },
   { href: '/admin/projects',  icon: FolderOpen,       label: 'Projects' },
   { href: '/admin/categories',icon: Tag,              label: 'Categories' },
+  { href: '/admin/ncr',       icon: FileText,         label: 'Data NCR' },
   { href: '/admin/settings',  icon: Settings,         label: 'Settings' },
 ]
 

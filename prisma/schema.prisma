@@ -82,3 +82,35 @@ model SiteSettings {
   value     String
   updatedAt DateTime @updatedAt
 }
+
+model NcrRecord {
+  id                        String    @id @default(cuid())
+  noNcr                     String
+  tglTerbit                 String?
+  nomorPo                   String?
+  kodeMaterial              String?
+  namaProses                String
+  qtyOk                     String?
+  qtyNok                    String?
+  uraianKetidaksesuaian     String?
+  namaVendor                String?
+  akarMasalah               String?
+  projek                    String?
+  unitTujuan                String?
+  inspektorQc               String?
+  groupInspektor            String?
+  acuanPemeriksaan          String?
+  nomorGrJp                 String?
+  disposisi                 String?
+  tanggalTindakLanjut       String?
+  tindakanPerbaikan         String?
+  deskripsiTindakLanjut     String?
+  tanggalPenutupan          String?
+  catatan                   String?
+  verifikasiInspektor       String?
+  status                    String?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  @@index([namaProses])
+}
