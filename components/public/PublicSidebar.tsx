@@ -3,7 +3,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Home, FileText, ChevronRight, Menu, X } from 'lucide-react'
+import { Home, FileText, ChevronRight, Menu, X, Monitor, LogIn } from 'lucide-react'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 
 const NAV = [
@@ -59,16 +59,16 @@ export function PublicSidebar() {
       {/* Bottom links */}
       <div style={{ padding: '12px 10px 16px', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 2 }}>
         <Link href="/presentation"
-          style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 8, border: '1px solid transparent', color: 'var(--text2)', fontSize: 13.5, textDecoration: 'none', transition: 'all .16s' }}
-          onMouseEnter={e => { e.currentTarget.style.color = 'var(--text)' }}
-          onMouseLeave={e => { e.currentTarget.style.color = 'var(--text2)' }}>
-          Presentasi
+          style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', color: 'var(--text2)', fontSize: 13.5, textDecoration: 'none', transition: 'all .16s', background: 'var(--surface2)' }}
+          onMouseEnter={e => { e.currentTarget.style.color = 'var(--text)'; e.currentTarget.style.borderColor = 'var(--border2)' }}
+          onMouseLeave={e => { e.currentTarget.style.color = 'var(--text2)'; e.currentTarget.style.borderColor = 'var(--border)' }}>
+          <Monitor size={15} style={{ opacity: .7 }} /> Presentasi
         </Link>
         <Link href="/admin/login"
-          style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 8, border: '1px solid transparent', color: 'var(--text2)', fontSize: 13.5, textDecoration: 'none', transition: 'all .16s' }}
-          onMouseEnter={e => { e.currentTarget.style.color = 'var(--text)' }}
-          onMouseLeave={e => { e.currentTarget.style.color = 'var(--text2)' }}>
-          Admin
+          style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', color: 'var(--text2)', fontSize: 13.5, textDecoration: 'none', transition: 'all .16s', background: 'var(--surface2)' }}
+          onMouseEnter={e => { e.currentTarget.style.color = 'var(--text)'; e.currentTarget.style.borderColor = 'var(--border2)' }}
+          onMouseLeave={e => { e.currentTarget.style.color = 'var(--text2)'; e.currentTarget.style.borderColor = 'var(--border)' }}>
+          <LogIn size={15} style={{ opacity: .7 }} /> Admin
         </Link>
       </div>
     </div>
