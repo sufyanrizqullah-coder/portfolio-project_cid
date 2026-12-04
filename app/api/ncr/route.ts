@@ -60,32 +60,38 @@ export async function POST(request: NextRequest) {
     // Clear existing records (optional - remove if you want to append)
     await prisma.ncrRecord.deleteMany()
 
+    // Helper: convert any value to string or null
+    const toStr = (val: any): string | null => {
+      if (val === null || val === undefined || val === '') return null
+      return String(val)
+    }
+
     // Map columns and insert records
     const records = data.map((row: any) => ({
       noNcr: String(row['No NCR'] || row['No. NCR'] || ''),
-      tglTerbit: row['Tgl Terbit'] || row['Tanggal Terbit'] || null,
-      nomorPo: row['Nomor PO'] || null,
-      kodeMaterial: row['Kode Material'] || null,
+      tglTerbit: toStr(row['Tgl Terbit'] || row['Tanggal Terbit']),
+      nomorPo: toStr(row['Nomor PO']),
+      kodeMaterial: toStr(row['Kode Material']),
       namaProses: String(row['Nama Proses'] || ''),
-      qtyOk: row['Qty OK'] || null,
-      qtyNok: row['Qty NOK'] || null,
-      uraianKetidaksesuaian: row['Uraian Ketidaksesuaian'] || null,
-      namaVendor: row['Nama Vendor'] || null,
-      akarMasalah: row['Akar Masalah'] || null,
-      projek: row['Projek'] || null,
-      unitTujuan: row['Unit Tujuan'] || null,
-      inspektorQc: row['Inspektor QC'] || null,
-      groupInspektor: row['Group Inspektor'] || null,
-      acuanPemeriksaan: row['Acuan Pemeriksaan'] || null,
-      nomorGrJp: row['Nomor GR/JP'] || null,
-      disposisi: row['Disposisi'] || null,
-      tanggalTindakLanjut: row['Tanggal Tindak Lanjut'] || row['Tanggal Tindak Lanjut Pertama'] || null,
-      tindakanPerbaikan: row['Tindakan Perbaikan'] || null,
-      deskripsiTindakLanjut: row['Deskripsi Tindak Lanjut'] || row['Deskripsi Tindak Lanjut Pertama'] || null,
-      tanggalPenutupan: row['Tanggal Penutupan'] || null,
-      catatan: row['Catatan'] || null,
-      verifikasiInspektor: row['Verifikasi Inspektor'] || null,
-      status: row['Status'] || null,
+      qtyOk: toStr(row['Qty OK']),
+      qtyNok: toStr(row['Qty NOK']),
+      uraianKetidaksesuaian: toStr(row['Uraian Ketidaksesuaian']),
+      namaVendor: toStr(row['Nama Vendor']),
+      akarMasalah: toStr(row['Akar Masalah']),
+      projek: toStr(row['Projek']),
+      unitTujuan: toStr(row['Unit Tujuan']),
+      inspektorQc: toStr(row['Inspektor QC']),
+      groupInspektor: toStr(row['Group Inspektor']),
+      acuanPemeriksaan: toStr(row['Acuan Pemeriksaan']),
+      nomorGrJp: toStr(row['Nomor GR/JP']),
+      disposisi: toStr(row['Disposisi']),
+      tanggalTindakLanjut: toStr(row['Tanggal Tindak Lanjut'] || row['Tanggal Tindak Lanjut Pertama']),
+      tindakanPerbaikan: toStr(row['Tindakan Perbaikan']),
+      deskripsiTindakLanjut: toStr(row['Deskripsi Tindak Lanjut'] || row['Deskripsi Tindak Lanjut Pertama']),
+      tanggalPenutupan: toStr(row['Tanggal Penutupan']),
+      catatan: toStr(row['Catatan']),
+      verifikasiInspektor: toStr(row['Verifikasi Inspektor']),
+      status: toStr(row['Status']),
     }))
 
     // Insert all records
