@@ -2,16 +2,16 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ProjectDetailModal } from '@/components/public/ProjectDetailModal'
+import { PublicSidebar } from '@/components/public/PublicSidebar'
 import { ToastContainer } from '@/components/ui/Toast'
 import { useDebounce } from '@/hooks/useDebounce'
 import { formatDate, parseTechnologies } from '@/lib/utils'
 import {
-  Search, LogIn, X, ChevronLeft, ChevronRight,
+  Search, X, ChevronLeft, ChevronRight,
   ExternalLink, GitBranch, Calendar, FolderOpen, ArrowUpRight
 } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ThemeToggle } from '@/components/ui/ThemeToggle'
 
 interface Project {
   id: string; title: string; slug: string; shortDescription: string; fullDescription: string
@@ -199,90 +199,15 @@ export default function HomePage() {
   const activeCategories = categories.filter(c => (c._count?.portfolios ?? 0) > 0)
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
+    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)' }}>
+      
+      <PublicSidebar />
 
-      {/* ── Navbar ── */}
-      <header style={{
-        position: 'sticky', top: 0, zIndex: 50,
-        background: 'var(--bg)', backdropFilter: 'blur(14px)',
-        borderBottom: '1px solid var(--border)',
-      }}>
-        <div style={{ maxWidth: 1400, margin: '0 auto', padding: '0 32px', display: 'flex', alignItems: 'center', height: 56, gap: 20 }}>
-
-          {/* Logo */}
-          <span style={{ fontWeight: 700, fontSize: 20, color: 'var(--text)', letterSpacing: '-.03em', flexShrink: 0 }}>
-            Portfolio<span style={{ color: 'var(--accent)' }}>.</span>
-          </span>
-
-          <div style={{ flex: 1 }} />
-
-          {/* Search */}
-          <div style={{ position: 'relative', width: 220 }}>
-            <Search size={13} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)', pointerEvents: 'none' }} />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              onFocus={() => setSearchFocused(true)}
-              onBlur={() => setSearchFocused(false)}
-              placeholder="Cari proyek…"
-              style={{
-                width: '100%', background: 'var(--surface)', borderRadius: 8,
-                border: `1px solid ${searchFocused ? 'var(--accent)' : 'var(--border)'}`,
-                padding: '7px 32px 7px 32px', fontSize: 13, color: 'var(--text)',
-                outline: 'none', transition: 'border-color .18s',
-                boxShadow: searchFocused ? '0 0 0 3px rgba(79,142,247,.12)' : 'none',
-              }}
-            />
-            {search && (
-              <button onClick={() => setSearch('')}
-                style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', display: 'flex', padding: 2 }}>
-                <X size={12} />
-              </button>
-            )}
-          </div>
-
-          {/* Sort */}
-          <select value={sort} onChange={e => setSort(e.target.value)}
-            style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', fontSize: 12.5, color: 'var(--text2)', outline: 'none', cursor: 'pointer' }}>
-            <option value="newest">Terbaru</option>
-            <option value="oldest">Terlama</option>
-            <option value="name">A–Z</option>
-          </select>
-
-          {/* Presentation + Admin + Theme */}
-          <Link href="/"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 13px', borderRadius: 8, border: '1px solid var(--border)', color: 'var(--text2)', fontSize: 12.5, fontWeight: 500, transition: 'border-color .18s, color .18s' }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.color = 'var(--text)' }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text2)' }}>
-            Home
-          </Link>
-          <Link href="/cetak-ncr"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 13px', borderRadius: 8, border: '1px solid var(--border)', color: 'var(--text2)', fontSize: 12.5, fontWeight: 500, transition: 'border-color .18s, color .18s' }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.color = 'var(--text)' }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text2)' }}>
-            Cetak NCR
-          </Link>
-          <Link href="/presentation"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 13px', borderRadius: 8, border: '1px solid var(--border)', color: 'var(--text2)', fontSize: 12.5, fontWeight: 500, transition: 'border-color .18s, color .18s' }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.color = 'var(--text)' }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text2)' }}>
-            Presentasi
-          </Link>
-          <Link href="/admin/login"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 13px', borderRadius: 8, border: '1px solid var(--border)', color: 'var(--text2)', fontSize: 12.5, fontWeight: 500, transition: 'border-color .18s, color .18s' }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.color = 'var(--text)' }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text2)' }}>
-            <LogIn size={12} /> Admin
-          </Link>
-          <ThemeToggle />
-        </div>
-      </header>
-
-      <main style={{ maxWidth: 1400, margin: '0 auto', padding: '48px 32px 80px' }}>
+      <main style={{ flex: 1, padding: '48px 32px 80px', maxWidth: 1400, margin: '0 auto', width: '100%' }}>
 
         {/* ── Page title ── */}
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .4 }} style={{ marginBottom: 40 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: 24 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: 24 }}>
             <div>
               <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-.03em', color: 'var(--text)', marginBottom: 4 }}>
                 Selected Projects
@@ -291,8 +216,29 @@ export default function HomePage() {
                 {loading ? 'Memuat…' : total === 0 ? 'Belum ada proyek' : `${total} proyek`}
               </p>
             </div>
+            {/* Search + Sort */}
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              <div style={{ position: 'relative' }}>
+                <Search size={13} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)', pointerEvents: 'none' }} />
+                <input value={search} onChange={e => setSearch(e.target.value)}
+                  onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
+                  placeholder="Cari proyek…"
+                  style={{ width: 200, background: 'var(--surface)', borderRadius: 8, border: `1px solid ${searchFocused ? 'var(--accent)' : 'var(--border)'}`, padding: '7px 32px 7px 32px', fontSize: 13, color: 'var(--text)', outline: 'none', transition: 'border-color .18s' }} />
+                {search && (
+                  <button onClick={() => setSearch('')}
+                    style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', display: 'flex', padding: 2 }}>
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
+              <select value={sort} onChange={e => setSort(e.target.value)}
+                style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', fontSize: 12.5, color: 'var(--text2)', outline: 'none', cursor: 'pointer' }}>
+                <option value="newest">Terbaru</option>
+                <option value="oldest">Terlama</option>
+                <option value="name">A–Z</option>
+              </select>
+            </div>
           </div>
-
           {/* Category filter */}
           {activeCategories.length > 0 && (
             <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }} className="scrollbar-hide">
