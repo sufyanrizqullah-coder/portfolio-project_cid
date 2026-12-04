@@ -250,6 +250,18 @@ export default function HomePage() {
           </select>
 
           {/* Presentation + Admin + Theme */}
+          <Link href="/"
+            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 13px', borderRadius: 8, border: '1px solid var(--border)', color: 'var(--text2)', fontSize: 12.5, fontWeight: 500, transition: 'border-color .18s, color .18s' }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.color = 'var(--text)' }}
+            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text2)' }}>
+            Home
+          </Link>
+          <Link href="/cetak-ncr"
+            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 13px', borderRadius: 8, border: '1px solid var(--border)', color: 'var(--text2)', fontSize: 12.5, fontWeight: 500, transition: 'border-color .18s, color .18s' }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.color = 'var(--text)' }}
+            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text2)' }}>
+            Cetak NCR
+          </Link>
           <Link href="/presentation"
             style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 13px', borderRadius: 8, border: '1px solid var(--border)', color: 'var(--text2)', fontSize: 12.5, fontWeight: 500, transition: 'border-color .18s, color .18s' }}
             onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.color = 'var(--text)' }}
