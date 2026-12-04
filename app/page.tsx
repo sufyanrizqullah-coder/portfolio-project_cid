@@ -203,7 +203,26 @@ export default function HomePage() {
       
       <PublicSidebar />
 
-      <main style={{ flex: 1, padding: '48px 32px 80px', maxWidth: 1400, margin: '0 auto', width: '100%' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        {/* Sticky top navbar */}
+        <header style={{ position: 'sticky', top: 0, zIndex: 40, background: 'var(--bg)', backdropFilter: 'blur(14px)', borderBottom: '1px solid var(--border)' }}>
+          <div style={{ padding: '0 32px', display: 'flex', alignItems: 'center', height: 56, gap: 16, justifyContent: 'flex-end' }}>
+            <Link href="/presentation"
+              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 13px', borderRadius: 8, border: '1px solid var(--border)', color: 'var(--text2)', fontSize: 12.5, fontWeight: 500, transition: 'border-color .18s, color .18s', textDecoration: 'none' }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.color = 'var(--text)' }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text2)' }}>
+              Presentasi
+            </Link>
+            <Link href="/admin/login"
+              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 13px', borderRadius: 8, border: '1px solid var(--border)', color: 'var(--text2)', fontSize: 12.5, fontWeight: 500, transition: 'border-color .18s, color .18s', textDecoration: 'none' }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.color = 'var(--text)' }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text2)' }}>
+              Admin
+            </Link>
+          </div>
+        </header>
+
+        <main style={{ flex: 1, padding: '48px 32px 80px', maxWidth: 1400, margin: '0 auto', width: '100%' }}>
 
         {/* ── Page title ── */}
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .4 }} style={{ marginBottom: 40 }}>
@@ -322,6 +341,7 @@ export default function HomePage() {
 
       <ProjectDetailModal project={selectedProject} open={!!selectedProject} onClose={() => setSelectedProject(null)} />
       <ToastContainer />
+      </div>
     </div>
   )
 }
