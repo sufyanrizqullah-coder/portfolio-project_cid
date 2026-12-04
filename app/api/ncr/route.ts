@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { PrismaClient } from '@prisma/client'
+import { prisma } from '@/lib/prisma'
 import * as XLSX from 'xlsx'
-
-const prisma = new PrismaClient()
 
 // GET - Fetch NCR records with optional filter
 export async function GET(request: NextRequest) {
@@ -25,10 +23,10 @@ export async function GET(request: NextRequest) {
     })
 
     return NextResponse.json(records)
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching NCR records:', error)
     return NextResponse.json(
-      { error: 'Failed to fetch NCR records' },
+      { error: 'Failed to fetch NCR records', details: error.message },
       { status: 500 }
     )
   }
@@ -101,14 +99,14 @@ export async function POST(request: NextRequest) {
       count: records.length,
       message: `${records.length} records uploaded successfully`,
     })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error uploading NCR file:', error)
     return NextResponse.json(
-      { error: 'Failed to upload file' },
+      { error: 'Failed to upload file', details: error.message },
       { status: 500 }
     )
   } finally {
-    await prisma.$disconnect()
+    // shared prisma client — no disconnect needed
   }
 }
 
@@ -117,10 +115,10 @@ export async function DELETE() {
   try {
     await prisma.ncrRecord.deleteMany()
     return NextResponse.json({ success: true, message: 'All records deleted' })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error deleting NCR records:', error)
     return NextResponse.json(
-      { error: 'Failed to delete records' },
+      { error: 'Failed to delete records', details: error.message },
       { status: 500 }
     )
   }
